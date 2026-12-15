@@ -48,13 +48,15 @@ jobs:
       - name: Commit changes
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false)
         run: |
-          if git diff --quiet -- plugin-versions.json; then
+          # Stage first: on the first run plugin-versions.json is a new, untracked file,
+          # and a plain `git diff` ignores untracked files, so it was never committed.
+          git add plugin-versions.json
+          if git diff --cached --quiet -- plugin-versions.json; then
             echo "No version changes."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add plugin-versions.json
           git commit -m "Weekly plugin version check"
           git push
 
